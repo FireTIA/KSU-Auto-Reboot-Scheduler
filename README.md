@@ -146,6 +146,9 @@
 Идея: **FireTIA** (По совместительству ручной тестировщик у нейронок)   
 Реализация: **FireTIA + ChatGPT / Codex**
 
+ [Скриншоты](https://github.com/FireTIA/KSU-Auto-Reboot-Scheduler/tree/6a1c34c0549d9e9084ea64c505ba6e341c06e634/!img)
+
+
 ---
 
 Если модуль тебе полезен — можешь поставить звезду репозиторию.

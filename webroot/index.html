@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Auto Reboot</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="tabs card">
+      <button id="tabMain" class="tabBtn active" type="button">Главная</button>
+      <button id="tabLogs" class="tabBtn" type="button">Логи</button>
+    </div>
+
+    <section id="pageMain">
+      <div class="card hero">
+        <div>
+          <div class="eyebrow">KernelSU WebUI</div>
+          <h1>Auto Reboot</h1>
+          <p class="muted">Автоперезагрузка с гибкими сценариями, логами и защитой от лишнего срабатывания.</p>
+        </div>
+        <div class="statusBox">
+          <div class="label">Текущий статус</div>
+          <div id="statusText">Загрузка...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="switchRow">
+          <span>
+            <strong>Включить модуль</strong>
+            <small>Когда выключено, сценарии не работают.</small>
+          </span>
+          <input id="enabled" type="checkbox">
+        </label>
+
+        <div class="field topField">
+          <label for="scenario">Сценарий</label>
+          <select id="scenario">
+            <option value="daily">В заданное время</option>
+            <option value="timer">Режим таймера</option>
+            <option value="charging">Во время зарядки</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="dailyPanel" class="card panel">
+        <h2>В заданное время</h2>
+        <div class="grid two">
+          <div class="field">
+            <label for="dailyTime">Время</label>
+            <input id="dailyTime" type="time" value="03:00">
+          </div>
+          <div class="field">
+            <label for="dailyGrace">Ожидание после блокировки, сек</label>
+            <input id="dailyGrace" type="number" min="5" step="5" value="60">
+          </div>
+        </div>
+        <label class="switchRow subSwitch">
+          <span>
+            <strong>Не ребутить, пока экран включён</strong>
+            <small>Когда время наступило, ждём выключения экрана, потом отсчитываем задержку.</small>
+          </span>
+          <input id="dailyDefer" type="checkbox" checked>
+        </label>
+        <div class="divider"></div>
+        <label class="switchRow subSwitch">
+          <span>
+            <strong>Уведомления перед ребутом</strong>
+            <small>Показывать уведомление примерно за 2 минуты и за 30 секунд до перезагрузки.</small>
+          </span>
+          <input id="dailyNotify" type="checkbox">
+        </label>
+        <div class="grid two topField">
+          <label class="switchRow inlineSwitch">
+            <span>
+              <strong>Защита от низкого заряда</strong>
+              <small>По умолчанию включена.</small>
+            </span>
+            <input id="dailyBatteryGuard" type="checkbox" checked>
+          </label>
+          <div class="field noMargin">
+            <label for="dailyBatteryThreshold">Не перезагружать при заряде, % и ниже</label>
+            <input id="dailyBatteryThreshold" type="number" min="1" max="99" step="1" value="15">
+          </div>
+        </div>
+      </div>
+
+      <div id="timerPanel" class="card panel hidden">
+        <h2>Режим таймера</h2>
+        <div class="grid two">
+          <div class="field">
+            <label for="timerMinutes">Таймер, минут</label>
+            <input id="timerMinutes" type="number" min="1" step="1" value="60">
+          </div>
+          <div class="field">
+            <label for="timerGrace">Ожидание после блокировки, сек</label>
+            <input id="timerGrace" type="number" min="5" step="5" value="60">
+          </div>
+        </div>
+        <p class="tip">Таймер стартует заново каждый раз после нажатия «Сохранить» в этом режиме.</p>
+        <p class="tip">Когда таймер истёк и экран включён, модуль ждёт выключения экрана. Потом ждёт ещё указанное время. Если экран снова включили, отсчёт начинается заново.</p>
+        <label class="switchRow subSwitch">
+          <span>
+            <strong>Автозапуск таймера после загрузки</strong>
+            <small>После ребута модуль сам включит таймер через заданную задержку.</small>
+          </span>
+          <input id="timerAutoRestart" type="checkbox">
+        </label>
+        <div class="field topField">
+          <label for="timerRestartDelay">Задержка автозапуска после загрузки, минут</label>
+          <input id="timerRestartDelay" type="number" min="1" max="1440" step="1" value="3">
+        </div>
+        <div class="divider"></div>
+        <label class="switchRow subSwitch">
+          <span>
+            <strong>Уведомления перед ребутом</strong>
+            <small>Показывать уведомление примерно за 2 минуты и за 30 секунд до перезагрузки.</small>
+          </span>
+          <input id="timerNotify" type="checkbox">
+        </label>
+        <div class="grid two topField">
+          <label class="switchRow inlineSwitch">
+            <span>
+              <strong>Защита от низкого заряда</strong>
+              <small>По умолчанию включена.</small>
+            </span>
+            <input id="timerBatteryGuard" type="checkbox" checked>
+          </label>
+          <div class="field noMargin">
+            <label for="timerBatteryThreshold">Не перезагружать при заряде, % и ниже</label>
+            <input id="timerBatteryThreshold" type="number" min="1" max="99" step="1" value="15">
+          </div>
+        </div>
+      </div>
+
+      <div id="chargingPanel" class="card panel hidden">
+        <h2>Во время зарядки</h2>
+        <div class="field">
+          <label for="chargingMode">Сценарий зарядки</label>
+          <select id="chargingMode">
+            <option value="on_charge">Перезагрузить пока стоит на зарядке</option>
+            <option value="after_unplug">Перезагрузить после снятия с зарядки</option>
+          </select>
+        </div>
+
+        <div id="chargingOnChargeBox">
+          <div class="grid two">
+            <div class="field">
+              <label for="chargingOnDelay">Задержка после подключения, сек</label>
+              <input id="chargingOnDelay" type="number" min="10" step="5" value="300">
+            </div>
+            <div class="field">
+              <label for="chargingPhoneState">Состояние телефона перед ребутом</label>
+              <select id="chargingPhoneState">
+                <option value="any">В любом состоянии</option>
+                <option value="locked">Когда не разблокирован</option>
+                <option value="unlocked">Когда разблокирован</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="chargingAfterUnplugBox" class="hidden">
+          <div class="grid two">
+            <div class="field">
+              <label for="chargingMinCharge">Минимум времени на зарядке перед снятием, сек</label>
+              <input id="chargingMinCharge" type="number" min="10" step="5" value="300">
+            </div>
+            <div class="field">
+              <label for="chargingUnplugDelay">Задержка после снятия с зарядки, сек</label>
+              <input id="chargingUnplugDelay" type="number" min="5" step="5" value="15">
+            </div>
+          </div>
+          <div class="field">
+            <label for="chargingPhoneStateAfterUnplug">Состояние телефона перед ребутом</label>
+            <select id="chargingPhoneStateAfterUnplug">
+              <option value="any">В любом состоянии</option>
+              <option value="locked">Когда не разблокирован</option>
+              <option value="unlocked">Когда разблокирован</option>
+            </select>
+          </div>
+          <p class="tip">Если после снятия кабеля экран сам просыпается, можно выбрать вариант «Когда не разблокирован», и модуль дождётся подходящего состояния.</p>
+        </div>
+
+        <div class="grid two">
+          <div class="field">
+            <label for="pollSeconds">Интервал проверки, сек</label>
+            <input id="pollSeconds" type="number" min="5" step="5" value="15">
+          </div>
+          <div class="field filler"></div>
+        </div>
+
+        <div class="divider"></div>
+        <label class="switchRow subSwitch">
+          <span>
+            <strong>Уведомления перед ребутом</strong>
+            <small>Показывать уведомление примерно за 2 минуты и за 30 секунд до перезагрузки.</small>
+          </span>
+          <input id="chargingNotify" type="checkbox">
+        </label>
+        <div class="grid two topField">
+          <label class="switchRow inlineSwitch">
+            <span>
+              <strong>Защита от низкого заряда</strong>
+              <small>По умолчанию включена.</small>
+            </span>
+            <input id="chargingBatteryGuard" type="checkbox" checked>
+          </label>
+          <div class="field noMargin">
+            <label for="chargingBatteryThreshold">Не перезагружать при заряде, % и ниже</label>
+            <input id="chargingBatteryThreshold" type="number" min="1" max="99" step="1" value="15">
+          </div>
+        </div>
+
+        <p class="tip">Чтобы режим «Перезагрузить пока стоит на зарядке» не ушёл в цикл, после такого ребута модуль ждёт отключения кабеля.</p>
+      </div>
+
+      <div class="card footerCard">
+        <div class="actions">
+          <button id="saveBtn" class="primary">Сохранить</button>
+          <button id="reloadBtn" class="ghost" type="button">Обновить</button>
+        </div>
+        <p class="muted small">Сервис стартует сам после загрузки системы. Если модуль поведёт себя криво, у KernelSU есть Safe Mode и откат обновления модуля после неудачной загрузки.</p>
+      </div>
+    </section>
+
+    <section id="pageLogs" class="hidden">
+      <div class="card">
+        <h2>Логи</h2>
+        <div class="logToolbar">
+          <div class="field noMargin grow">
+            <label for="logFilter">Показывать</label>
+            <select id="logFilter">
+              <option value="all">Все</option>
+              <option value="main">Основная информация</option>
+              <option value="debug">Дебаг</option>
+            </select>
+          </div>
+          <div class="actions compact">
+            <button id="refreshLogsBtn" class="ghost" type="button">Обновить</button>
+            <button id="exportLogsBtn" class="primary" type="button">Экспорт в TXT</button>
+          </div>
+        </div>
+        <pre id="logsBox" class="logsBox">Загрузка логов...</pre>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
